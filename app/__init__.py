@@ -5,7 +5,7 @@ from app.models import db
 
 def create_app(test_config=None):
     app = Flask(__name__)
-    app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "salao-ana-chave-dev-2026")
+    app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "chave-local-dev")
     app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///salao.db"
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 

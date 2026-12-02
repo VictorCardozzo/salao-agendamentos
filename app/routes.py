@@ -16,7 +16,7 @@ def calcular_valor_servicos(servico_str):
     itens = [s.strip() for s in servico_str.split(",") if s.strip()]
     return sum(PRECOS_SERVICOS.get(item, 0.0) for item in itens)
 
-SENHA_ADMIN = os.environ.get("ADMIN_PASSWORD", "ana123")
+SENHA_ADMIN = os.environ.get("SENHA_ADMIN", "ana123")
 
 @bp.route("/", methods=["GET"])
 def index():
