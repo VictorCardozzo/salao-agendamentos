@@ -35,7 +35,7 @@ class Agendamento(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     cliente_nome = db.Column(db.String(100), nullable=False)
-    servico = db.Column(db.String(100), nullable=False)
+    servico = db.Column(db.String(200), nullable=False)
     data = db.Column(db.String(10), nullable=False)
     horario = db.Column(db.String(20), nullable=False)
 
@@ -62,6 +62,9 @@ class Agendamento(db.Model):
             raise ValueError("Horário fora do expediente (08:00 às 20:00).")
 
         self.cliente_nome = cliente_nome.strip()
-        self.servico = servico.strip()
+        servicos_limpos = list(dict.fromkeys(s.strip() for s in servico.split(",") if s.strip()))
+        if not servicos_limpos:
+            raise ValueError("Serviço e horário são obrigatórios.")
+        self.servico = ", ".join(servicos_limpos)
         self.data = data_limpa
         self.horario = horario_limpo

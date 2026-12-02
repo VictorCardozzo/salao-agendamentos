@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Acesso Restrito — Salão da Ana</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <script>
+    if (localStorage.getItem("highContrast") === "true") {
+      document.body.classList.add("high-contrast");
+    }
+  </script>
+
+  <main>
+    <div class="login-wrapper">
+      <header class="salon-header">
+        <div class="header-top">
+          <a href="/" class="header-link">&larr; Voltar</a>
+          <h1>Área da Ana</h1>
+          <button type="button" class="btn-a11y" id="toggle-contrast" aria-pressed="false">
+            Contraste
+          </button>
+        </div>
+        <p style="margin: 0; font-size: 0.9rem; opacity: 0.9;">
+          Acesso exclusivo para gerenciamento da agenda
+        </p>
+      </header>
+
+      <section class="card" aria-labelledby="login-title">
+        <h2 id="login-title" class="section-title">Entrar no Painel</h2>
+
+        {% if erro %}
+          <div class="aviso-domingo" role="alert" style="margin-bottom: 1rem;">
+            {{ erro }}
+          </div>
+        {% endif %}
+
+        <form method="POST">
+          <label for="senha" class="field-label">Senha da Proprietária</label>
+          <input type="password" id="senha" name="senha" class="text-input" placeholder="Digite sua senha" required autofocus>
+          <button type="submit" class="btn-pill-submit">Acessar Agenda</button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const btnContrast = document.getElementById("toggle-contrast");
+    if (document.body.classList.contains("high-contrast")) {
+      btnContrast.setAttribute("aria-pressed", "true");
+    }
+    btnContrast.addEventListener("click", () => {
+      const active = document.body.classList.toggle("high-contrast");
+      btnContrast.setAttribute("aria-pressed", active);
+      localStorage.setItem("highContrast", active);
+    });
+  </script>
+</body>
+</html>

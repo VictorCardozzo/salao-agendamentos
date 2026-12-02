@@ -91,3 +91,39 @@ def test_integracao_bloqueia_domingo_e_horario_duplicado(client):
     client.post("/agendamentos", json={"cliente_nome": "Ana", "servico": "Corte", "horario": "10:00", "data": "2026-11-20"})
     resp_dup = client.post("/agendamentos", json={"cliente_nome": "Bia", "servico": "Unha", "horario": "10:00", "data": "2026-11-20"})
     assert resp_dup.status_code == 409
+
+def test_integracao_painel_admin_login_e_cancelamento(client):
+    # 1. Bloqueia acesso sem login
+    resp_sem_login = client.get("/admin")
+    assert resp_sem_login.status_code == 302
+    assert "/admin/login" in resp_sem_login.headers["Location"]
+
+    # 2. Cria um agendamento para testar
+    resp_post = client.post(
+        "/agendamentos",
+        json={
+            "cliente_nome": "Fernanda",
+            "servico": "Coloração",
+            "horario": "14:00",
+            "data": "2026-12-09",
+        },
+    )
+    assert resp_post.status_code == 201
+    agendamento_id = resp_post.get_json()["id"]
+
+    # 3. Bloqueia cancelamento (DELETE) sem autenticação
+    resp_delete_nao_autorizado = client.delete(f"/agendamentos/{agendamento_id}")
+    assert resp_delete_nao_autorizado.status_code == 401
+
+    # 4. Faz login com a senha da proprietária e acessa o painel
+    resp_login = client.post(
+        "/admin/login",
+        data={"senha": "ana123"},
+        follow_redirects=True,
+    )
+    assert resp_login.status_code == 200
+    assert b"Painel da Ana" in resp_login.data
+
+    # 5. Cancela o agendamento autenticado
+    resp_delete_ok = client.delete(f"/agendamentos/{agendamento_id}")
+    assert resp_delete_ok.status_code == 200

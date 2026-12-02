@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel da Ana — Agenda do Salão</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <script>
+    if (localStorage.getItem("highContrast") === "true") {
+      document.body.classList.add("high-contrast");
+    }
+  </script>
+
+  <main>
+    <header class="salon-header">
+      <div class="header-top">
+        <a href="/" class="header-link">Ver site</a>
+        <h1>Painel da Ana</h1>
+        <div style="display: flex; gap: 0.5rem; align-items: center;">
+          <button type="button" class="btn-a11y" id="toggle-contrast" aria-pressed="false">
+            Contraste
+          </button>
+          <a href="/admin/logout" class="header-link">Sair</a>
+        </div>
+      </div>
+
+      <div class="month-bar">
+        <span id="mes-ano-label">Calendário</span>
+        <input type="date" id="data" class="date-picker-inline" value="{{ data_selecionada }}" aria-label="Filtrar data no painel">
+      </div>
+
+      <div class="week-strip" id="week-strip" role="group" aria-label="Dias da semana"></div>
+    </header>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <span class="stat-label">Clientes no Dia</span>
+        <span class="stat-value">{{ agendamentos|length }}</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Previsão do Dia</span>
+        <span class="stat-value">R$ {{ "%.2f"|format(faturamento_estimado)|replace('.', ',') }}</span>
+      </div>
+    </div>
+
+    <section class="card" aria-labelledby="admin-lista-title">
+      <h2 id="admin-lista-title" class="section-title">
+        Atendimentos de {{ data_selecionada }}
+      </h2>
+
+      <ul class="agenda-list">
+        {% for item in agendamentos %}
+          <li class="agenda-item" id="agendamento-{{ item.id }}">
+            <div class="client-info">
+              <div class="client-avatar" aria-hidden="true">{{ item.cliente_nome[0]|upper }}</div>
+              <div>
+                <strong>{{ item.cliente_nome }}</strong>
+                <span class="client-service">
+                {{ item.servico }} &bull; R$ {{ "%.2f"|format(calcular_valor(item.servico))|replace('.', ',') }}
+                </span>
+              </div>
+            </div>
+
+            <div class="agenda-actions">
+              <span class="time-badge">{{ item.horario }}</span>
+              <button type="button" class="btn-cancel" onclick="cancelarAgendamento({{ item.id }}, '{{ item.cliente_nome }}')">
+                Cancelar
+              </button>
+            </div>
+          </li>
+        {% else %}
+          <li class="agenda-item" style="color: var(--text-muted);">
+            Nenhum atendimento marcado para esta data.
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  </main>
+
+  <script>
+    // 1. Contraste persistente
+    const btnContrast = document.getElementById("toggle-contrast");
+    if (document.body.classList.contains("high-contrast")) {
+      btnContrast.setAttribute("aria-pressed", "true");
+    }
+    btnContrast.addEventListener("click", () => {
+      const active = document.body.classList.toggle("high-contrast");
+      btnContrast.setAttribute("aria-pressed", active);
+      localStorage.setItem("highContrast", active);
+    });
+
+    // 2. Calendário e Faixa Semanal apontando para /admin
+    const inputData = document.getElementById("data");
+    inputData.addEventListener("change", () => {
+      if (inputData.value) {
+        window.location.href = "/admin?data=" + encodeURIComponent(inputData.value);
+      }
+    });
+
+    function renderizarFaixaSemana() {
+      const strip = document.getElementById("week-strip");
+      const mesLabel = document.getElementById("mes-ano-label");
+      if (!strip || !inputData.value) return;
+
+      const [ano, mes, dia] = inputData.value.split("-").map(Number);
+      const selecionada = new Date(ano, mes - 1, dia);
+
+      const nomeMes = selecionada.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+      mesLabel.textContent = nomeMes.charAt(0).toUpperCase() + nomeMes.slice(1);
+
+      const diaSemana = selecionada.getDay();
+      const diffSegunda = diaSemana === 0 ? -6 : 1 - diaSemana;
+      const segunda = new Date(selecionada);
+      segunda.setDate(selecionada.getDate() + diffSegunda);
+
+      const nomesDias = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
+      strip.innerHTML = "";
+
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(segunda);
+        d.setDate(segunda.getDate() + i);
+        const iso = d.toISOString().split("T")[0];
+        const isDomingo = d.getDay() === 0;
+        const isAtivo = iso === inputData.value;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "day-pill" + (isAtivo ? " active" : "") + (isDomingo ? " closed" : "");
+        btn.disabled = isDomingo;
+        btn.innerHTML = `<span class="day-name">${nomesDias[i]}</span><span class="day-num">${d.getDate()}</span>`;
+
+        if (!isDomingo) {
+          btn.addEventListener("click", () => {
+            window.location.href = "/admin?data=" + encodeURIComponent(iso);
+          });
+        }
+        strip.appendChild(btn);
+      }
+    }
+    renderizarFaixaSemana();
+
+    // 3. Cancelar agendamento (DELETE)
+    async function cancelarAgendamento(id, nomeCliente) {
+      if (!confirm(`Deseja realmente cancelar o horário de ${nomeCliente}?`)) return;
+
+      const resp = await fetch(`/agendamentos/${id}`, { method: "DELETE" });
+      if (resp.ok) {
+        window.location.reload();
+      } else {
+        const data = await resp.json();
+        alert("Erro ao cancelar: " + (data.erro || "Falha na requisição"));
+      }
+    }
+  </script>
+</body>
+</html>

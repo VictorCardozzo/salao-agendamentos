@@ -18,7 +18,7 @@
   <main>
     <header class="salon-header">
       <div class="header-top">
-        <span class="header-tag">Agendamento</span>
+        <a href="/admin" class="header-link">Área da Ana</a>
         <h1>Salão</h1>
         <button type="button" class="btn-a11y" id="toggle-contrast" aria-pressed="false" aria-label="Alternar modo de alto contraste">
           Contraste
@@ -33,7 +33,7 @@
       <div class="week-strip" id="week-strip" role="group" aria-label="Dias da semana"></div>
     </header>
 
-    <div class="grid-layout">
+    <div style="max-width: 620px; margin: 0 auto;">
       <section class="card" aria-labelledby="form-title">
         <h2 id="form-title" class="section-title">
           {% if is_sabado %}
@@ -162,28 +162,6 @@
         </form>
         <div id="feedback" class="status-msg" role="status" aria-live="polite"></div>
       </section>
-
-      <section class="card" aria-labelledby="lista-title">
-        <h2 id="lista-title" class="section-title">Agenda do Dia ({{ data_selecionada }})</h2>
-        <ul id="lista-agendamentos" class="agenda-list">
-          {% for item in agendamentos %}
-            <li class="agenda-item">
-              <div class="client-info">
-                <div class="client-avatar" aria-hidden="true">{{ item.cliente_nome[0]|upper }}</div>
-                <div>
-                  <strong>{{ item.cliente_nome }}</strong>
-                  <span class="client-service">{{ item.servico }}</span>
-                </div>
-              </div>
-              <span class="time-badge">{{ item.horario }}</span>
-            </li>
-          {% else %}
-            <li id="vazio-msg" class="agenda-item" style="color: var(--text-muted);">
-              Nenhum agendamento registrado para esta data.
-            </li>
-          {% endfor %}
-        </ul>
-      </section>
     </div>
   </main>
 
@@ -275,18 +253,41 @@
 
     // 4. Seleção de Serviço
     const selectServico = document.getElementById("servico");
+
+    // Seleção múltipla de serviços + cálculo do total
     const serviceRows = document.querySelectorAll(".service-row");
+    const submitBtn = document.querySelector("#form-agendamento .btn-pill-submit");
+
+    function atualizarResumoServicos() {
+      const selecionados = document.querySelectorAll(".service-row.selected");
+      let total = 0;
+
+      selecionados.forEach((row) => {
+        const precoTexto = row.querySelector(".service-price")?.textContent || "0";
+        const valor = parseFloat(
+          precoTexto.replace("R$", "").replace(/\./g, "").replace(",", ".").trim()
+        );
+        if (!isNaN(valor)) total += valor;
+      });
+
+      if (submitBtn) {
+        submitBtn.textContent =
+          selecionados.length > 0
+            ? `Confirmar Agendamento • R$ ${total.toFixed(2).replace(".", ",")}`
+            : "Confirmar Agendamento";
+      }
+    }
+
     serviceRows.forEach((row) => {
       row.addEventListener("click", () => {
-        serviceRows.forEach((r) => {
-          r.classList.remove("selected");
-          r.setAttribute("aria-pressed", "false");
-        });
-        row.classList.add("selected");
-        row.setAttribute("aria-pressed", "true");
-        if (selectServico) selectServico.value = row.dataset.value;
+        row.classList.toggle("selected");
+        const ativo = row.classList.contains("selected");
+        row.setAttribute("aria-pressed", ativo);
+        atualizarResumoServicos();
       });
     });
+
+    atualizarResumoServicos();
 
     // 5. Envio do Formulário
     document.getElementById("form-agendamento").addEventListener("submit", async (e) => {
@@ -294,10 +295,14 @@
       const campoNome = document.getElementById("cliente_nome");
       if (!campoNome) return;
 
+    const servicosSelecionados = Array.from(
+      document.querySelectorAll(".service-row.selected")
+    ).map((row) => row.dataset.service || row.querySelector("span")?.textContent.trim());      
+
       const payload = {
         data: inputData.value,
         cliente_nome: campoNome.value,
-        servico: selectServico.value,
+        servico: servicosSelecionados.join(", "),
         horario: selectHorario.value
       };
 

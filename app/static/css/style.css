@@ -473,3 +473,84 @@ body.high-contrast .day-pill.active::after {
 body.high-contrast .service-row.selected .service-price {
   color: var(--bg);
 }
+
+/* --- COMPONENTES DO PAINEL ADMIN E LOGIN --- */
+.login-wrapper {
+  max-width: 420px;
+  margin: 2rem auto 0;
+}
+
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.stat-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 1.2rem 1.4rem;
+  box-shadow: var(--shadow);
+}
+
+.stat-label {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+}
+
+.stat-value {
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.agenda-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.btn-cancel {
+  background: transparent;
+  border: 1.5px solid #dc2626;
+  color: #dc2626;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-cancel:hover {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+body.high-contrast .btn-cancel {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+body.high-contrast .btn-cancel:hover {
+  background: var(--primary);
+  color: var(--bg);
+}
+
+.header-link {
+  color: inherit;
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+  opacity: 0.92;
+}
+
+.header-link:hover {
+  text-decoration: underline;
+}
