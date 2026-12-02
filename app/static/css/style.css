@@ -1,8 +1,475 @@
-.btn-agendamento {
-    min-height: 48px;
-    min-width: 48px;
-    font-size: 1rem;
-    background-color: #0056b3;
-    color: #ffffff;
-    border-radius: 8px;
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+:root {
+  --bg: #fce7f3;             /* Fundo rosé suave */
+  --card: #ffffff;           /* Superfície limpa */
+  --text: #1f1627;
+  --text-muted: #6b5e73;
+  --primary: #9d174d;        /* Bordô principal */
+  --primary-hover: #831843;
+  --primary-light: #fdf2f8;  /* Rosé claro para seleção */
+  --row-bg: #f6f4f7;         /* Fundo neutro das linhas de serviço */
+  --border: #eadce4;
+  --shadow: 0 20px 35px -10px rgba(157, 23, 77, 0.14);
+  --alert-bg: #fef2f2;
+  --alert-text: #991b1b;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  margin: 0;
+  padding: 1.25rem 1rem 2.5rem;
+  display: flex;
+  justify-content: center;
+  min-height: 100vh;
+}
+
+main {
+  width: 100%;
+  max-width: 960px;
+}
+
+/* --- CABEÇALHO CURVO ESTILO APP --- */
+.salon-header {
+  background: var(--primary);
+  color: #ffffff;
+  border-radius: 24px 24px 50% 50% / 24px 24px 26px 26px;
+  padding: 1.35rem 1.5rem 1.85rem;
+  margin-bottom: 1.5rem;
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.header-tag {
+  font-size: 0.85rem;
+  opacity: 0.9;
+  font-weight: 500;
+}
+
+.salon-header h1 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.btn-a11y {
+  background: transparent;
+  border: 1.5px solid rgba(255, 255, 255, 0.7);
+  color: #ffffff;
+  padding: 0.4rem 0.75rem;
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.month-bar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+
+.date-picker-inline {
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  color: #ffffff;
+  border-radius: 999px;
+  padding: 0.35rem 0.85rem;
+  font-family: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.date-picker-inline::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+  cursor: pointer;
+}
+
+/* --- FAIXA HORIZONTAL DE 7 DIAS --- */
+.week-strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.25rem;
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+.day-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  cursor: pointer;
+  padding: 0.25rem 0;
+  font-family: inherit;
+}
+
+.day-pill .day-name {
+  font-size: 0.75rem;
+  opacity: 0.85;
+}
+
+.day-pill .day-num {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: all 0.18s ease;
+}
+
+.day-pill.active .day-num {
+  background: #ffffff;
+  color: var(--primary);
+  font-weight: 700;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+}
+
+.day-pill.active::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+.day-pill.closed {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* --- LAYOUT EM 2 COLUNAS --- */
+.grid-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+@media (min-width: 840px) {
+  .grid-layout {
+    grid-template-columns: 1.15fr 0.85fr;
+  }
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 1.6rem;
+  box-shadow: var(--shadow);
+}
+
+.section-title {
+  margin: 0 0 1.1rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.field-label {
+  display: block;
+  font-weight: 700;
+  font-size: 0.92rem;
+  margin: 1.15rem 0 0.5rem;
+}
+
+.text-input {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  font-size: 0.95rem;
+  font-family: inherit;
+  background: var(--card);
+  color: var(--text);
+}
+
+.text-input:focus, button:focus {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* --- LINHA DO TEMPO DE HORÁRIOS (MANHÃ / TARDE / NOITE) --- */
+.period-block {
+  position: relative;
+  padding-left: 1.25rem;
+  margin-bottom: 1.1rem;
+  border-left: 2px solid var(--border);
+}
+
+.period-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin-bottom: 0.65rem;
+  margin-left: -1.6rem;
+}
+
+.period-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--primary);
+  flex-shrink: 0;
+}
+
+.time-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+  gap: 0.55rem;
+}
+
+.time-chip {
+  padding: 0.55rem 0.4rem;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.15s ease;
+}
+
+.time-chip:hover:not(:disabled) {
+  border-color: var(--primary);
+}
+
+.time-chip.selected {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+.time-chip:disabled {
+  opacity: 0.45;
+  text-decoration: line-through;
+  cursor: not-allowed;
+  background: var(--row-bg);
+}
+
+/* --- LISTA DE SERVIÇOS COM PREÇO --- */
+.service-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.service-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 0.85rem 1.1rem;
+  border-radius: 12px;
+  border: 1.5px solid transparent;
+  background: var(--row-bg);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.service-row:hover {
+  border-color: var(--primary);
+}
+
+.service-row.selected {
+  background: var(--primary-light);
+  border-color: var(--primary);
+  font-weight: 600;
+}
+
+.service-price {
+  font-weight: 700;
+  color: var(--primary);
+}
+
+/* --- BOTÃO PÍLULA PRINCIPAL --- */
+.btn-pill-submit {
+  display: block;
+  width: 100%;
+  max-width: 280px;
+  margin: 1.5rem auto 0;
+  padding: 0.9rem 1.5rem;
+  background: var(--primary);
+  color: #ffffff;
+  border: none;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 20px -4px rgba(157, 23, 77, 0.35);
+  transition: background 0.18s ease, transform 0.15s ease;
+}
+
+.btn-pill-submit:hover {
+  background: var(--primary-hover);
+  transform: translateY(-1px);
+}
+
+/* --- AGENDA DO DIA --- */
+.agenda-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.agenda-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.agenda-item:last-child {
+  border-bottom: none;
+}
+
+.client-info {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.client-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--primary-light);
+  color: var(--primary);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.client-service {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.time-badge {
+  background: var(--primary-light);
+  color: var(--primary);
+  font-weight: 700;
+  font-size: 0.85rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+}
+
+.aviso-domingo {
+  padding: 1rem;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--alert-bg);
+  color: var(--alert-text);
+  font-weight: 600;
+}
+
+.status-msg {
+  margin-top: 0.9rem;
+  text-align: center;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+/* =========================================================
+   MODO ALTO CONTRASTE UNIFICADO (PRETO + ROSÉ CLARO - WCAG AAA)
+   Para testar outra cor, altere apenas o valor de --primary:
+   - Rosé Claro: #f9a8d4
+   - Azul Gelo:  #7dd3fc
+   - Verde Menta:#6ee7b7
+   ========================================================= */
+body.high-contrast {
+  --bg: #09090b;
+  --card: #121215;
+  --text: #fce7f3;
+  --text-muted: #f9a8d4;
+  --primary: #f9a8d4;
+  --primary-hover: #fbcfe8;
+  --primary-light: #271520;
+  --row-bg: #1c191e;
+  --border: #f9a8d4;
+  --shadow: none;
+  --alert-bg: #1c191e;
+  --alert-text: #f9a8d4;
+}
+
+body.high-contrast .salon-header {
+  background: var(--card);
+  color: var(--primary);
+  border: 2px solid var(--primary);
+}
+
+body.high-contrast .btn-a11y,
+body.high-contrast .date-picker-inline {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+body.high-contrast .day-pill {
+  color: var(--text);
+}
+
+body.high-contrast .day-pill.active .day-num,
+body.high-contrast .time-chip.selected,
+body.high-contrast .service-row.selected,
+body.high-contrast .btn-pill-submit {
+  background: var(--primary);
+  color: var(--bg);
+  box-shadow: none;
+}
+
+body.high-contrast .day-pill.active::after {
+  background: var(--primary);
+}
+
+body.high-contrast .service-row.selected .service-price {
+  color: var(--bg);
 }
