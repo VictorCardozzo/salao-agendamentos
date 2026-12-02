@@ -6,7 +6,7 @@
   <title>Salão — Agendamento Online</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
@@ -19,8 +19,13 @@
     <header class="salon-header">
       <div class="header-top">
         <a href="/admin" class="header-link">Área da Ana</a>
-        <h1>Salão</h1>
-        <button type="button" class="btn-a11y" id="toggle-contrast" aria-pressed="false" aria-label="Alternar modo de alto contraste">
+
+        <div class="brand-lockup">
+          <h1 class="salon-title-boutique">Salão <span>da Bete</span></h1>
+          <span class="salon-subtitle">Beleza &amp; Bem-Estar</span>
+        </div>
+
+        <button type="button" class="btn-a11y" id="toggle-contrast" aria-pressed="false">
           Contraste
         </button>
       </div>
